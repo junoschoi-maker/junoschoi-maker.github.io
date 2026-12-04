@@ -373,6 +373,17 @@
     L.push(h.no + '번째 판 무효. 건 칩을 모두 돌려줌');
   };
 
+  // 자리와 설정은 두고 칩, 충전 합계, 판 번호를 처음으로 되돌린다. 되돌리기로 복구할 수 있다.
+  H.reset = function (g, a, L) {
+    const ph = g.hand ? g.hand.ph : null;
+    if (a.hn !== g.handNo || (a.ph || null) !== ph) throw fail('테이블 상황이 바뀌었습니다. 다시 확인해 주세요');
+    const s = g.cfg.start;
+    for (const p of g.players) { p.chips = s; p.buy = s; }
+    g.hand = null;
+    g.handNo = 0;
+    L.push('테이블 초기화. 모두 시작 칩 ' + fmt(s) + '부터 다시 시작');
+  };
+
   /* ---------- 문서에 입력 적용 ---------- */
 
   function apply(doc, a) {

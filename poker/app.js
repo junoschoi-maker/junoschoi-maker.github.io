@@ -416,6 +416,7 @@
       if (seated && 'wakeLock' in navigator) items.push(['wake', S.wakeOn ? '화면 꺼짐 방지 끄기' : '화면 꺼짐 방지 켜기', '게임 중 화면이 꺼지지 않게 합니다']);
       if (g) items.push(['switch', '내 자리 바꾸기', S.me === 'watch' ? '지금은 구경 중' : '다른 자리로 연결하거나 구경하기']);
       if (seated && h && h.ph !== 'done') items.push(['cancel', '이번 판 무효', '이번 판에 건 칩을 모두 돌려줍니다', 'red']);
+      if (seated) items.push(['reset', '테이블 초기화', '자리는 그대로, 모두 칩 ' + fmt(g.cfg.start) + '부터', 'red']);
       items.push(['home', '다른 테이블로', '처음 화면으로 갑니다']);
       return head('메뉴') + '<ul class="menu">' + items.map(([a, t, s, c]) => '<li><button data-act="' + a + '" class="' + (c || '') + '"><span>' + esc(t) + '</span><small>' + esc(s) + '</small></button></li>').join('') + '</ul>';
     },
@@ -720,6 +721,12 @@
       const h = S.doc.g.hand;
       if (!h || h.ph === 'done') return;
       confirmBox('이번 판을 무효로 할까요?', '모두가 이번 판에 건 칩을 그대로 돌려받습니다.', '무효로 하기', () => send({ t: 'cancel', hn: h.no }), true);
+    },
+    reset() {
+      const g = S.doc.g, hn = g.handNo, ph = g.hand ? g.hand.ph : null;
+      const body = '자리와 설정은 그대로 두고, 모두의 칩과 충전 합계를 시작 칩(' + fmt(g.cfg.start) + ')으로 되돌립니다. 판 번호도 1번부터 다시 셉니다. ' +
+        (E.live(g) ? '진행 중인 판도 사라집니다. ' : '') + '잘못 눌렀다면 최근 기록의 되돌리기로 복구할 수 있습니다.';
+      confirmBox('테이블을 초기화할까요?', body, '초기화', () => { if (send({ t: 'reset', hn, ph })) toast('테이블을 초기화했습니다'); }, true);
     },
     claim(el) { setMe(el.dataset.p); closeSheet(); render(); toast(nm(el.dataset.p) + '님 자리로 연결했습니다'); },
     watch() { setMe('watch'); closeSheet(); render(); },
