@@ -170,8 +170,8 @@
 
   function ruleFields(c, x) {
     return '<div class="g2"><label class="fld"><span>반올림 단위</span><input id="' + x + '-unit" type="number" inputmode="numeric" min="1" value="' + c.unit + '"></label>' +
-      '<label class="fld"><span>첫 베팅</span><select id="' + x + '-first"><option value="4"' + (c.first === 4 ? ' selected' : '') + '>4구부터 (4번)</option>' +
-      '<option value="3"' + (c.first === 3 ? ' selected' : '') + '>3구부터 (5번)</option></select></label></div>' +
+      '<label class="fld"><span>첫 베팅</span><select id="' + x + '-first"><option value="3"' + (c.first === 3 ? ' selected' : '') + '>3구부터 (5번 베팅)</option>' +
+      '<option value="4"' + (c.first === 4 ? ' selected' : '') + '>4구부터 (4번 베팅)</option></select></label></div>' +
       '<label class="fld"><span>한 라운드 1인당 레이즈</span><select id="' + x + '-cap">' +
       [0, 1, 2, 3].map(n => '<option value="' + n + '"' + (c.cap === n ? ' selected' : '') + '>' + (n ? n + '회까지' : '제한 없음') + '</option>').join('') + '</select></label>' +
       '<label class="chk"><input type="checkbox" id="' + x + '-quarter"' + (c.quarter ? ' checked' : '') + '> 쿼터 버튼 사용</label>' +
@@ -187,7 +187,9 @@
 
   function renderHome() {
     document.title = '세븐포커 칩';
-    const c = Object.assign({}, E.DEF, N.read('sp7:cfg') || {});
+    const saved = N.read('sp7:cfg') || {};
+    if (!saved.cfgv) delete saved.first;
+    const c = Object.assign({}, E.DEF, saved);
     const name = N.read('sp7:name') || '';
     const rooms = N.read('sp7:rooms') || [];
     app.innerHTML =
@@ -522,7 +524,11 @@
 
     help() {
       const c = S.doc ? S.doc.g.cfg : E.DEF;
+      const flow = c.first === 3
+        ? '3구: 2장은 뒷면, 1장은 앞면으로 받고 첫 베팅을 합니다. 4구, 5구, 6구: 앞면 카드를 1장씩 더 받을 때마다 베팅합니다. 히든: 마지막 1장을 뒷면으로 받고 마지막 베팅을 합니다. 한 판에 5번 베팅합니다.'
+        : '4장을 받아 1장을 버리고 1장을 공개합니다. 4구, 5구, 6구: 앞면 카드를 1장씩 더 받을 때마다 베팅합니다. 히든: 마지막 1장을 뒷면으로 받고 마지막 베팅을 합니다. 한 판에 4번 베팅합니다.';
       return head('베팅 계산 방법') + '<div class="help"><dl>' +
+        '<dt>진행 순서</dt><dd>' + flow + '</dd>' +
         '<dt>앤티</dt><dd>판이 시작되면 모두 ' + fmt(c.ante) + '씩 판돈에 냅니다.</dd>' +
         '<dt>선</dt><dd>라운드마다 오픈 카드가 가장 높은 사람을 골라주세요. 선부터 자리 번호 순서로 돌아갑니다.</dd>' +
         '<dt>체크, 콜</dt><dd>앞에서 건 사람이 없으면 체크, 있으면 그만큼 맞추는 콜입니다.</dd>' +
@@ -582,7 +588,7 @@
       try { cfg = E.checkCfg(readRules('c', { start: +val('c-start'), ante: +val('c-ante'), ping: +val('c-ping') })); }
       catch (e) { return toast(e.message); }
       N.store('sp7:name', name);
-      N.store('sp7:cfg', cfg);
+      N.store('sp7:cfg', Object.assign({ cfgv: 2 }, cfg));
       const code = N.randCode(12), pid = N.randId(8);
       const doc = E.newDoc(cfg, { id: pid, name }, N.randId(12), Date.now(), val('c-title'));
       N.store('sp7:me:' + code, pid);

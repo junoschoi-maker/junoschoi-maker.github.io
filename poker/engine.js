@@ -5,7 +5,7 @@
 (function (root) {
   'use strict';
 
-  const DEF = { ante: 100, start: 10000, ping: 100, unit: 10, cap: 0, quarter: true, full: false, first: 4 };
+  const DEF = { ante: 100, start: 10000, ping: 100, unit: 10, cap: 0, quarter: true, full: false, first: 3 };
   const MAX_PLAYERS = 10;
   const UNDO_MAX = 12;
   const LOG_MAX = 150;
